@@ -1,0 +1,1019 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#141414" />
+    <title>디지털 어탁 (Digital Gyotaku)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700&family=Noto+Serif+TC:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      :root {
+        --paper: #f7f4ec;
+        --paper-card: #fffdf8;
+        --ink: #141414;
+        --ink-muted: #5a574f;
+        --border: #d8d2c3;
+        --accent: #1e1e1e;
+      }
+
+      html, body {
+        background-color: var(--paper);
+        color: var(--ink);
+        font-family: 'Noto Serif KR', 'Noto Serif TC', serif;
+        -webkit-font-smoothing: antialiased;
+        min-height: 100vh;
+      }
+
+      .app-shell {
+        max-width: 560px;
+        margin: 0 auto;
+        min-height: 100vh;
+        padding: 20px 18px 92px;
+        background-image: radial-gradient(rgba(20, 20, 20, 0.03) 1px, transparent 0);
+        background-size: 24px 24px;
+      }
+
+      .app-header {
+        text-align: center;
+        padding: 12px 0 22px;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 22px;
+      }
+
+      .app-title {
+        font-size: 1.65rem;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+      }
+
+      .app-subtitle {
+        margin-top: 6px;
+        font-size: 0.85rem;
+        color: var(--ink-muted);
+        letter-spacing: 0.06em;
+      }
+
+      .card {
+        background: var(--paper-card);
+        border: 1px solid var(--border);
+        padding: 18px;
+        margin-bottom: 16px;
+      }
+
+      .field {
+        margin-bottom: 14px;
+      }
+
+      .field-label {
+        display: block;
+        font-size: 0.86rem;
+        font-weight: 600;
+        margin-bottom: 6px;
+        letter-spacing: 0.04em;
+      }
+
+      .field-input {
+        width: 100%;
+        padding: 11px 12px;
+        border: 1px solid var(--border);
+        background: #ffffff;
+        color: var(--ink);
+        font-family: inherit;
+        font-size: 0.95rem;
+        outline: none;
+      }
+
+      .field-input:focus {
+        border-color: var(--ink);
+      }
+
+      .upload-box {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        border: 1px dashed var(--ink);
+        background: #fcfaf4;
+        padding: 20px;
+        cursor: pointer;
+        text-align: center;
+        min-height: 150px;
+      }
+
+      .upload-preview {
+        max-width: 100%;
+        max-height: 220px;
+        object-fit: contain;
+      }
+
+      .direction-toggle {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+
+      .toggle-btn {
+        padding: 11px;
+        border: 1px solid var(--border);
+        background: #ffffff;
+        color: var(--ink-muted);
+        font-family: inherit;
+        font-size: 0.92rem;
+        cursor: pointer;
+      }
+
+      .toggle-btn.active {
+        background: var(--ink);
+        color: #ffffff;
+        border-color: var(--ink);
+        font-weight: 600;
+      }
+
+      .btn-primary {
+        width: 100%;
+        padding: 14px;
+        border: 1px solid var(--ink);
+        background: var(--ink);
+        color: #ffffff;
+        font-family: inherit;
+        font-size: 1rem;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        cursor: pointer;
+      }
+
+      .btn-primary:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
+
+      .btn-secondary {
+        width: 100%;
+        padding: 11px 12px;
+        border: 1px solid var(--ink);
+        background: #ffffff;
+        color: var(--ink);
+        font-family: inherit;
+        font-size: 0.9rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .btn-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin-top: 12px;
+      }
+
+      .result-preview {
+        width: 100%;
+        border: 1px solid var(--border);
+        background: #ffffff;
+        display: block;
+      }
+
+      .meta-note {
+        margin-top: 10px;
+        font-size: 0.82rem;
+        color: var(--ink-muted);
+        line-height: 1.5;
+      }
+
+      .gallery-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+
+      .gallery-item {
+        background: var(--paper-card);
+        border: 1px solid var(--border);
+        padding: 8px;
+        cursor: pointer;
+      }
+
+      .gallery-thumb {
+        width: 100%;
+        aspect-ratio: 3 / 4;
+        object-fit: contain;
+        background: #ffffff;
+        border: 1px solid #ece7da;
+      }
+
+      .gallery-caption {
+        margin-top: 8px;
+        font-size: 0.84rem;
+        display: flex;
+        justify-content: space-between;
+        gap: 6px;
+      }
+
+      .bottom-nav {
+        position: fixed;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 100%;
+        max-width: 560px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        background: var(--paper-card);
+        border-top: 1px solid var(--border);
+        z-index: 40;
+      }
+
+      .nav-btn {
+        padding: 14px 10px;
+        border: none;
+        background: transparent;
+        color: var(--ink-muted);
+        font-family: inherit;
+        font-size: 0.92rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .nav-btn.active {
+        color: var(--ink);
+        box-shadow: inset 0 2px 0 var(--ink);
+      }
+
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.55);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        z-index: 100;
+      }
+
+      .modal-backdrop.open {
+        display: flex;
+      }
+
+      .modal-panel {
+        background: var(--paper-card);
+        border: 1px solid var(--ink);
+        width: 100%;
+        max-width: 500px;
+        max-height: 92vh;
+        overflow-y: auto;
+        padding: 16px;
+      }
+
+      .status-banner {
+        margin-top: 12px;
+        padding: 10px 12px;
+        border: 1px solid var(--border);
+        background: #f4f0e6;
+        font-size: 0.86rem;
+        text-align: center;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="app-header">
+        <h1 class="app-title">디지털 어탁</h1>
+        <p class="app-subtitle">Digital Gyotaku</p>
+      </header>
+
+      <!-- 어탁 생성 화면 -->
+      <main id="view-create">
+        <div class="card">
+          <div class="field">
+            <span class="field-label">1. 물고기 사진 업로드</span>
+            <label class="upload-box" for="photo-input">
+              <img id="photo-preview" class="upload-preview hidden" alt="미리보기" />
+              <span id="upload-placeholder" class="meta-note">터치하여 실제 잡은 물고기 사진 선택</span>
+            </label>
+            <input id="photo-input" type="file" accept="image/*" hidden />
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="fish-name">2. 물고기 이름</label>
+            <input id="fish-name" class="field-input" type="text" placeholder="예: 벵에돔" />
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="catch-date">3. 잡은 날짜</label>
+            <input id="catch-date" class="field-input" type="date" />
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="fish-length">4. 물고기 길이 (cm)</label>
+            <input id="fish-length" class="field-input" type="number" step="0.1" min="1" placeholder="예: 23" />
+          </div>
+
+          <div class="field">
+            <span class="field-label">5. 글씨 방향</span>
+            <div class="direction-toggle">
+              <button type="button" id="btn-dir-vertical" class="toggle-btn active">세로쓰기</button>
+              <button type="button" id="btn-dir-horizontal" class="toggle-btn">가로쓰기</button>
+            </div>
+          </div>
+
+          <button type="button" id="btn-generate" class="btn-primary">어탁 생성</button>
+          <div id="status-banner" class="status-banner hidden"></div>
+        </div>
+
+        <div id="result-card" class="card hidden">
+          <img id="result-preview" class="result-preview" alt="생성된 어탁" />
+          <p id="result-meta" class="meta-note"></p>
+          <div class="btn-row">
+            <button type="button" id="btn-download-png" class="btn-secondary">이미지 다운로드</button>
+            <button type="button" id="btn-download-pdf" class="btn-primary">PDF 다운로드</button>
+          </div>
+        </div>
+      </main>
+
+      <!-- 나의 어탁 화면 -->
+      <main id="view-gallery" class="hidden">
+        <div id="gallery-empty" class="card hidden" style="text-align: center; padding: 42px 16px;">
+          <p class="meta-note">아직 저장된 어탁 작품이 없습니다.</p>
+        </div>
+        <div id="gallery-grid" class="gallery-grid"></div>
+      </main>
+
+      <!-- 하단 2탭 내비게이션 -->
+      <nav class="bottom-nav">
+        <button type="button" id="nav-create" class="nav-btn active">어탁 생성</button>
+        <button type="button" id="nav-gallery" class="nav-btn">나의 어탁</button>
+      </nav>
+    </div>
+
+    <!-- 상세 보기 모달 -->
+    <div id="gallery-modal" class="modal-backdrop">
+      <div class="modal-panel">
+        <img id="modal-image" class="result-preview" alt="어탁 상세" />
+        <p id="modal-meta" class="meta-note"></p>
+        <div class="btn-row">
+          <button type="button" id="modal-png" class="btn-secondary">이미지 다운로드</button>
+          <button type="button" id="modal-pdf" class="btn-primary">PDF 다운로드</button>
+        </div>
+        <div class="btn-row">
+          <button type="button" id="modal-delete" class="btn-secondary">삭제</button>
+          <button type="button" id="modal-close" class="btn-secondary">닫기</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Gemini API 키를 사용하려면 아래 문자열에 키를 입력하거나,
+      // 브라우저 콘솔에서 localStorage.setItem('GEMINI_API_KEY', 'YOUR_KEY') 로 저장하세요.
+      // 키가 없으면 고대비 먹찍기 폴백 엔진으로 로컬에서 즉시 생성됩니다.
+      const getApiKey = () => window.GEMINI_API_KEY || localStorage.getItem('GEMINI_API_KEY') || '';
+
+      /* ===================== 어탁 AI 모듈 ===================== */
+      async function callGeminiText(prompt, base64Data = null, mimeType = null) {
+        const apiKey = getApiKey();
+        if (!apiKey) throw new Error('API 키 미설정');
+        const parts = [{ text: prompt }];
+        if (base64Data && mimeType) {
+          parts.push({ inlineData: { mimeType, data: base64Data } });
+        }
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contents: [{ parts }] }),
+          }
+        );
+        if (!res.ok) throw new Error(`Gemini Text API error: ${res.status}`);
+        const data = await res.json();
+        return data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      }
+
+      async function callGeminiImage(prompt, base64Data, mimeType) {
+        const apiKey = getApiKey();
+        if (!apiKey) throw new Error('API 키 미설정');
+        const parts = [
+          { text: prompt },
+          { inlineData: { mimeType, data: base64Data } },
+        ];
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp-image-generation:generateContent?key=${apiKey}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts }],
+              generationConfig: { responseModalities: ['IMAGE', 'TEXT'] },
+            }),
+          }
+        );
+        if (!res.ok) throw new Error(`Gemini Image API error: ${res.status}`);
+        const data = await res.json();
+        const imgPart = data?.candidates?.[0]?.content?.parts?.find((p) => p.inlineData);
+        if (!imgPart?.inlineData?.data) throw new Error('이미지 응답이 비어 있습니다.');
+        return `data:${imgPart.inlineData.mimeType || 'image/png'};base64,${imgPart.inlineData.data}`;
+      }
+
+      const GyotakuAI = {
+        async analyzeFishAnatomy(base64Data, mimeType) {
+          const prompt = `당신은 전통 어탁(魚拓) 장인이자 어류 해부학 전문가입니다.
+업로드된 물고기 사진에서 다음 요소를 정밀 분석해 JSON으로만 답하세요.
+- silhouette: 전체 실루엣과 자세(예: 수직/사선/수평, 머리 방향)
+- proportions: 머리와 몸통 비율, 체고 대비 체장
+- mouthAndJaw: 입과 턱의 형태
+- eye: 눈의 위치, 크기, 선명한 동공/홍채 링 특징
+- dorsalAndPelvic: 등지느러미(극조/가시 포함)와 배지느러미 위치
+- pectoral: 가슴지느러미 각도와 길이
+- caudal: 꼬리지느러미 형태
+- scales: 비늘 크기, 중첩 방향, 압인 시 강하게 찍히는 부위
+- markings: 몸통 굴곡과 특징적 무늬/명암대
+- speciesGuess: 추정 어종(한국어/한자 병기 가능)
+
+원본에 없는 지느러미나 구조는 절대 추가하지 마세요.`;
+          try {
+            const res = await callGeminiText(prompt, base64Data, mimeType);
+            const cleaned = res.replace(/```json|```/g, '').trim();
+            return JSON.parse(cleaned);
+          } catch {
+            return { rawAnalysis: 'fallback' };
+          }
+        },
+
+        async convertMetadataToHanja({ fishName, lengthCm, catchDate }) {
+          const prompt = `다음 어탁 표기 정보를 전통 어탁 양식의 한자로 변환해 JSON으로만 응답하세요.
+입력:
+- 물고기 이름: ${fishName}
+- 길이: ${lengthCm} cm
+- 잡은 날짜: ${catchDate}
+
+규칙:
+- fishNameHanja: 물고기 이름의 한자(예: 眼仁奈, 鯛, 鱸). 모르면 음차/유의 한자.
+- lengthHanja: "全長 " 뒤에 한자 길이 표기(예: "全長 十七糎" 또는 "全長 二十五糎").
+- dateHanja: 연/월/일 한자 표기(예: "丙午年 十二月 十三日").
+반드시 {"fishNameHanja":"...","lengthHanja":"...","dateHanja":"..."} 형태로만 답하세요.`;
+          try {
+            const res = await callGeminiText(prompt);
+            const cleaned = res.replace(/```json|```/g, '').trim();
+            const parsed = JSON.parse(cleaned);
+            return {
+              fishNameHanja: parsed.fishNameHanja || fishName,
+              lengthHanja: parsed.lengthHanja || `全長 ${lengthCm}糎`,
+              dateHanja: parsed.dateHanja || catchDate,
+            };
+          } catch {
+            return {
+              fishNameHanja: fishName,
+              lengthHanja: `全長 ${lengthCm}糎`,
+              dateHanja: catchDate,
+            };
+          }
+        },
+
+        async generateGyotakuArtwork({ base64Data, mimeType, anatomy, fishName, lengthCm, catchDate }) {
+          const prompt = `Create a traditional Japanese direct-impression Gyotaku (魚拓) fish print in pure sumi-e black ink on a crisp, clean bright white paper background.
+Match the exact texture and visual grammar of a high-contrast archival gyotaku print:
+- Pure stark black sumi ink (#080808) against clean white paper (#FFFFFF) with NO gray wash background, NO watercolor clouds, NO sepia tint, NO borders, NO text, NO seals, NO signatures.
+- Direct fish-rubbing texture: sharp overlapping scale impressions, crisp dark scale rims, dramatic dry-brush highlights where the curved belly/flank breaks into pure white negative space.
+- Anatomically faithful to the uploaded photo and analysis (${JSON.stringify(anatomy)}): preserve exact silhouette, head-to-body ratio, eye ring, jaw line, spiny dorsal fin teeth, pectoral fin rays, pelvic fins, and caudal fin rays. Do NOT invent extra fins or alter species proportions.
+- Fine, razor-sharp ink rays on all fins and jagged serrations on spiny dorsal edges; rich dense ink pools around gill covers, fin bases, and scale pockets.
+- Keep the single fish centered with generous clean white margin around it.
+Reference metadata (do NOT render as text): ${fishName}, ${lengthCm}cm, ${catchDate}.`;
+          try {
+            return await callGeminiImage(prompt, base64Data, mimeType);
+          } catch (err) {
+            console.warn('Gemini image generation fallback:', err);
+            return await this.fallbackToCanvasGyotaku(base64Data, mimeType);
+          }
+        },
+
+        async fallbackToCanvasGyotaku(base64Data, mimeType) {
+          return new Promise((resolve) => {
+            const img = new Image();
+            img.onload = () => {
+              const canvas = document.createElement('canvas');
+              canvas.width = img.width || 1200;
+              canvas.height = img.height || 1600;
+              const ctx = canvas.getContext('2d');
+
+              ctx.fillStyle = '#FFFFFF';
+              ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+              const work = document.createElement('canvas');
+              work.width = canvas.width;
+              work.height = canvas.height;
+              const wctx = work.getContext('2d');
+              wctx.filter = 'grayscale(100%) contrast(260%) brightness(108%)';
+              wctx.drawImage(img, 0, 0, work.width, work.height);
+
+              const src = wctx.getImageData(0, 0, work.width, work.height);
+              const data = src.data;
+              for (let i = 0; i < data.length; i += 4) {
+                const lum = data[i];
+                const ink = lum < 118 ? 8 : lum < 165 ? Math.round((lum - 118) * 5.2) : 255;
+                data[i] = ink;
+                data[i + 1] = ink;
+                data[i + 2] = ink;
+              }
+              wctx.putImageData(src, 0, 0);
+              ctx.drawImage(work, 0, 0);
+              resolve(canvas.toDataURL('image/png'));
+            };
+            img.src = `data:${mimeType};base64,${base64Data}`;
+          });
+        },
+      };
+
+      /* ===================== 시스템: 저장소(IndexedDB) ===================== */
+      const DB_NAME = 'DigitalGyotakuDB';
+      const STORE_NAME = 'artworks';
+      const DB_VERSION = 1;
+
+      function openDB() {
+        return new Promise((resolve, reject) => {
+          const req = indexedDB.open(DB_NAME, DB_VERSION);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(STORE_NAME)) {
+              db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      const GyotakuStorage = {
+        async save(item) {
+          const db = await openDB();
+          return new Promise((resolve, reject) => {
+            const tx = db.transaction(STORE_NAME, 'readwrite');
+            tx.objectStore(STORE_NAME).put(item);
+            tx.oncomplete = () => resolve(item);
+            tx.onerror = () => reject(tx.error);
+          });
+        },
+        async getAll() {
+          const db = await openDB();
+          return new Promise((resolve, reject) => {
+            const tx = db.transaction(STORE_NAME, 'readonly');
+            const req = tx.objectStore(STORE_NAME).getAll();
+            req.onsuccess = () => {
+              const list = req.result || [];
+              list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+              resolve(list);
+            };
+            req.onerror = () => reject(req.error);
+          });
+        },
+        async remove(id) {
+          const db = await openDB();
+          return new Promise((resolve, reject) => {
+            const tx = db.transaction(STORE_NAME, 'readwrite');
+            tx.objectStore(STORE_NAME).delete(id);
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+          });
+        },
+      };
+
+      /* ===================== 시스템: 누끼 및 인쇄 ===================== */
+      const PAPER_SIZES_MM = [
+        { name: 'A4', w: 210, h: 297 },
+        { name: 'A3', w: 297, h: 420 },
+        { name: 'A2', w: 420, h: 594 },
+        { name: 'A1', w: 594, h: 841 },
+      ];
+
+      const PrintSystem = {
+        async cutoutGyotakuFish(imageSrc, { threshold = 232, feather = 1.2, trimRatio = 0.02 } = {}) {
+          return new Promise((resolve, reject) => {
+            const img = new Image();
+            img.crossOrigin = 'anonymous';
+            img.onload = () => {
+              const w = img.width;
+              const h = img.height;
+              const trimX = Math.floor(w * trimRatio);
+              const trimY = Math.floor(h * trimRatio);
+              const cw = Math.max(1, w - trimX * 2);
+              const ch = Math.max(1, h - trimY * 2);
+
+              const canvas = document.createElement('canvas');
+              canvas.width = cw;
+              canvas.height = ch;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, trimX, trimY, cw, ch, 0, 0, cw, ch);
+
+              const imgData = ctx.getImageData(0, 0, cw, ch);
+              const data = imgData.data;
+              const total = cw * ch;
+              const visited = new Uint8Array(total);
+              const bgMask = new Uint8Array(total);
+
+              let rSum = 0, gSum = 0, bSum = 0, count = 0;
+              const sample = (x, y) => {
+                const idx = (y * cw + x) * 4;
+                rSum += data[idx];
+                gSum += data[idx + 1];
+                bSum += data[idx + 2];
+                count++;
+              };
+              for (let x = 0; x < cw; x++) {
+                sample(x, 0);
+                sample(x, ch - 1);
+              }
+              for (let y = 1; y < ch - 1; y++) {
+                sample(0, y);
+                sample(cw - 1, y);
+              }
+              const bgR = rSum / Math.max(1, count);
+              const bgG = gSum / Math.max(1, count);
+              const bgB = bSum / Math.max(1, count);
+
+              const isBgLike = (idx) => {
+                const r = data[idx], g = data[idx + 1], b = data[idx + 2];
+                const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+                const dist = Math.hypot(r - bgR, g - bgG, b - bgB);
+                return lum >= threshold || dist < 26;
+              };
+
+              const queue = new Int32Array(total);
+              let head = 0, tail = 0;
+              const pushIfBg = (x, y) => {
+                const p = y * cw + x;
+                if (visited[p]) return;
+                visited[p] = 1;
+                if (isBgLike(p * 4)) {
+                  bgMask[p] = 1;
+                  queue[tail++] = p;
+                }
+              };
+
+              for (let x = 0; x < cw; x++) {
+                pushIfBg(x, 0);
+                pushIfBg(x, ch - 1);
+              }
+              for (let y = 0; y < ch; y++) {
+                pushIfBg(0, y);
+                pushIfBg(cw - 1, y);
+              }
+
+              while (head < tail) {
+                const p = queue[head++];
+                const x = p % cw;
+                const y = (p - x) / cw;
+                if (x > 0) pushIfBg(x - 1, y);
+                if (x < cw - 1) pushIfBg(x + 1, y);
+                if (y > 0) pushIfBg(x, y - 1);
+                if (y < ch - 1) pushIfBg(x, y + 1);
+              }
+
+              for (let i = 0; i < total; i++) {
+                if (bgMask[i]) data[i * 4 + 3] = 0;
+              }
+
+              if (feather > 0) {
+                const alphaCopy = new Uint8ClampedArray(total);
+                for (let i = 0; i < total; i++) alphaCopy[i] = data[i * 4 + 3];
+                for (let y = 1; y < ch - 1; y++) {
+                  for (let x = 1; x < cw - 1; x++) {
+                    const p = y * cw + x;
+                    if (bgMask[p]) continue;
+                    const nearBg = bgMask[p - 1] || bgMask[p + 1] || bgMask[p - cw] || bgMask[p + cw];
+                    if (nearBg) {
+                      const avg = (alphaCopy[p - 1] + alphaCopy[p + 1] + alphaCopy[p - cw] + alphaCopy[p + cw] + alphaCopy[p] * 2) / 6;
+                      data[p * 4 + 3] = Math.min(255, Math.round(avg));
+                    }
+                  }
+                }
+              }
+
+              ctx.putImageData(imgData, 0, 0);
+              resolve(canvas.toDataURL('image/png'));
+            };
+            img.onerror = reject;
+            img.src = imageSrc;
+          });
+        },
+
+        selectPaper(fishLengthCm, fishAspect = 1.6, direction = 'vertical') {
+          const fishLongMm = Number(fishLengthCm) * 10;
+          const fishShortMm = fishLongMm / Math.max(0.4, fishAspect);
+          const marginMm = 28;
+          const textSpaceMm = direction === 'vertical' ? 42 : 34;
+
+          const neededW = Math.max(fishLongMm, fishShortMm) + marginMm * 2 + (direction === 'vertical' ? textSpaceMm : 0);
+          const neededH = Math.min(fishLongMm, fishShortMm) + marginMm * 2 + (direction === 'horizontal' ? textSpaceMm : 0);
+
+          for (const p of PAPER_SIZES_MM) {
+            if (neededW <= p.w && neededH <= p.h) {
+              return { ...p, orientation: 'portrait', exceedsA1: false };
+            }
+            if (neededW <= p.h && neededH <= p.w) {
+              return { name: p.name, w: p.h, h: p.w, orientation: 'landscape', exceedsA1: false };
+            }
+          }
+          return { name: 'A1', w: 841, h: 594, orientation: 'landscape', exceedsA1: true };
+        },
+
+        async composeCanvas({ rawArtworkUrl, hanja, direction, lengthCm }) {
+          const cutoutUrl = await this.cutoutGyotakuFish(rawArtworkUrl);
+          return new Promise((resolve, reject) => {
+            const fishImg = new Image();
+            fishImg.onload = () => {
+              const aspect = fishImg.width / Math.max(1, fishImg.height);
+              const paper = this.selectPaper(lengthCm, aspect, direction);
+              const pxPerMm = 6;
+              const canvas = document.createElement('canvas');
+              canvas.width = Math.round(paper.w * pxPerMm);
+              canvas.height = Math.round(paper.h * pxPerMm);
+              const ctx = canvas.getContext('2d');
+
+              ctx.fillStyle = '#FFFFFF';
+              ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+              const pad = 24 * pxPerMm;
+              const fishTargetLongMm = Number(lengthCm) * 10;
+              let drawW, drawH;
+              if (fishImg.width >= fishImg.height) {
+                drawW = fishTargetLongMm * pxPerMm;
+                drawH = drawW / aspect;
+              } else {
+                drawH = fishTargetLongMm * pxPerMm;
+                drawW = drawH * aspect;
+              }
+
+              const fishX = direction === 'vertical'
+                ? (canvas.width - drawW) / 2 - 14 * pxPerMm
+                : (canvas.width - drawW) / 2;
+              const fishY = direction === 'horizontal'
+                ? (canvas.height - drawH) / 2 - 12 * pxPerMm
+                : (canvas.height - drawH) / 2;
+
+              ctx.drawImage(fishImg, Math.max(pad, fishX), Math.max(pad, fishY), drawW, drawH);
+
+              ctx.fillStyle = '#141414';
+              if (direction === 'vertical') {
+                const rightX = canvas.width - 28 * pxPerMm;
+                const startY = 34 * pxPerMm;
+                const drawVerticalText = (text, x, y, fontSize, lineGap) => {
+                  ctx.font = `700 ${fontSize}px "Noto Serif TC", "Noto Serif KR", serif`;
+                  ctx.textAlign = 'center';
+                  ctx.textBaseline = 'top';
+                  let cy = y;
+                  for (const ch of text) {
+                    ctx.fillText(ch, x, cy);
+                    cy += fontSize * lineGap;
+                  }
+                };
+                drawVerticalText(hanja.fishNameHanja, rightX, startY, Math.round(13 * pxPerMm), 1.15);
+                drawVerticalText(hanja.lengthHanja, rightX - 16 * pxPerMm, startY + 12 * pxPerMm, Math.round(6.5 * pxPerMm), 1.18);
+                drawVerticalText(hanja.dateHanja, rightX - 27 * pxPerMm, startY + 12 * pxPerMm, Math.round(6.2 * pxPerMm), 1.18);
+              } else {
+                const baseY = canvas.height - 28 * pxPerMm;
+                const leftX = 32 * pxPerMm;
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'alphabetic';
+                ctx.font = `700 ${Math.round(14 * pxPerMm)}px "Noto Serif TC", "Noto Serif KR", serif`;
+                ctx.fillText(hanja.fishNameHanja, leftX, baseY);
+                ctx.font = `400 ${Math.round(7 * pxPerMm)}px "Noto Serif TC", "Noto Serif KR", serif`;
+                ctx.fillText(`${hanja.lengthHanja}   ${hanja.dateHanja}`, leftX, baseY + 11 * pxPerMm);
+              }
+
+              resolve({ dataUrl: canvas.toDataURL('image/png'), paper });
+            };
+            fishImg.onerror = reject;
+            fishImg.src = cutoutUrl;
+          });
+        },
+
+        downloadPNG(dataUrl, filename) {
+          const a = document.createElement('a');
+          a.href = dataUrl;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+        },
+
+        downloadPDF(dataUrl, paper, filename) {
+          const { jsPDF } = window.jspdf;
+          const pdf = new jsPDF({
+            orientation: paper.orientation,
+            unit: 'mm',
+            format: [paper.w, paper.h],
+          });
+          pdf.setFillColor(255, 255, 255);
+          pdf.rect(0, 0, paper.w, paper.h, 'F');
+          pdf.addImage(dataUrl, 'PNG', 0, 0, paper.w, paper.h, undefined, 'FAST');
+          pdf.save(filename);
+        },
+      };
+
+      /* ===================== UI 상태 및 이벤트 ===================== */
+      let photoBase64 = '';
+      let photoMime = 'image/jpeg';
+      let direction = 'vertical';
+      let currentResult = null;
+      let galleryItems = [];
+      let selectedItem = null;
+
+      const catchDateInput = document.getElementById('catch-date');
+      catchDateInput.value = new Date().toISOString().slice(0, 10);
+
+      const statusBanner = document.getElementById('status-banner');
+      function setStatus(msg) {
+        statusBanner.textContent = msg;
+        statusBanner.classList.toggle('hidden', !msg);
+      }
+
+      document.getElementById('photo-input').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        photoMime = file.type || 'image/jpeg';
+        const reader = new FileReader();
+        reader.onload = () => {
+          const dataUrl = String(reader.result || '');
+          const preview = document.getElementById('photo-preview');
+          preview.src = dataUrl;
+          preview.classList.remove('hidden');
+          document.getElementById('upload-placeholder').classList.add('hidden');
+          photoBase64 = dataUrl.includes(',') ? dataUrl.split(',')[1] : '';
+        };
+        reader.readAsDataURL(file);
+      });
+
+      const btnDirV = document.getElementById('btn-dir-vertical');
+      const btnDirH = document.getElementById('btn-dir-horizontal');
+      btnDirV.addEventListener('click', () => {
+        direction = 'vertical';
+        btnDirV.classList.add('active');
+        btnDirH.classList.remove('active');
+      });
+      btnDirH.addEventListener('click', () => {
+        direction = 'horizontal';
+        btnDirH.classList.add('active');
+        btnDirV.classList.remove('active');
+      });
+
+      document.getElementById('btn-generate').addEventListener('click', async () => {
+        const fishName = document.getElementById('fish-name').value.trim();
+        const catchDate = catchDateInput.value;
+        const lengthCm = document.getElementById('fish-length').value;
+        if (!photoBase64 || !fishName || !catchDate || !lengthCm) {
+          setStatus('사진과 물고기 이름, 잡은 날짜, 길이(cm)를 모두 입력해 주세요.');
+          return;
+        }
+        const btn = document.getElementById('btn-generate');
+        btn.disabled = true;
+        btn.textContent = '어탁 제작 중...';
+        document.getElementById('result-card').classList.add('hidden');
+
+        try {
+          setStatus('1/3 물고기 형태와 신체적 특징을 분석하는 중...');
+          const anatomy = await GyotakuAI.analyzeFishAnatomy(photoBase64, photoMime);
+
+          setStatus('2/3 한자 표기 및 전통 흑백 어탁을 재현하는 중...');
+          const [hanja, rawArtworkUrl] = await Promise.all([
+            GyotakuAI.convertMetadataToHanja({ fishName, lengthCm, catchDate }),
+            GyotakuAI.generateGyotakuArtwork({ base64Data: photoBase64, mimeType: photoMime, anatomy, fishName, lengthCm, catchDate }),
+          ]);
+
+          setStatus('3/3 배경 누끼 분리 및 실물 크기 용지를 계산하는 중...');
+          const { dataUrl, paper } = await PrintSystem.composeCanvas({
+            rawArtworkUrl,
+            hanja,
+            direction,
+            lengthCm: Number(lengthCm),
+          });
+
+          const entry = {
+            id: `gyotaku_${Date.now()}`,
+            fishName,
+            catchDate,
+            lengthCm: Number(lengthCm),
+            direction,
+            hanja,
+            paper,
+            dataUrl,
+            createdAt: Date.now(),
+          };
+          await GyotakuStorage.save(entry);
+          galleryItems.unshift(entry);
+          currentResult = entry;
+
+          document.getElementById('result-preview').src = entry.dataUrl;
+          document.getElementById('result-meta').innerHTML = `자동 선택 용지: <strong>${paper.name}</strong> (${paper.w}×${paper.h}mm) · 인쇄 시 <strong>실제 크기 100%</strong>로 출력하세요.`;
+          document.getElementById('result-card').classList.remove('hidden');
+
+          setStatus(
+            paper.exceedsA1
+              ? '주의: 입력 길이가 A1 용지 규격을 초과합니다. A1 크기로 안내됩니다.'
+              : `완료: ${paper.name} 용지에 실제 크기(${lengthCm}cm) 기준으로 구성되었습니다.`
+          );
+        } catch (err) {
+          console.error(err);
+          setStatus('어탁 생성 중 오류가 발생했습니다. 다시 시도해 주세요.');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '어탁 생성';
+        }
+      });
+
+      document.getElementById('btn-download-png').addEventListener('click', () => {
+        if (currentResult) PrintSystem.downloadPNG(currentResult.dataUrl, `${currentResult.fishName}_어탁.png`);
+      });
+      document.getElementById('btn-download-pdf').addEventListener('click', () => {
+        if (currentResult) PrintSystem.downloadPDF(currentResult.dataUrl, currentResult.paper, `${currentResult.fishName}_어탁_${currentResult.paper.name}_실물크기.pdf`);
+      });
+
+      function renderGallery() {
+        const empty = document.getElementById('gallery-empty');
+        const grid = document.getElementById('gallery-grid');
+        grid.innerHTML = '';
+        if (!galleryItems.length) {
+          empty.classList.remove('hidden');
+          return;
+        }
+        empty.classList.add('hidden');
+        galleryItems.forEach((item) => {
+          const card = document.createElement('div');
+          card.className = 'gallery-item';
+          card.innerHTML = `
+            <img src="${item.dataUrl}" alt="${item.fishName}" class="gallery-thumb" />
+            <div class="gallery-caption">
+              <strong>${item.fishName}</strong>
+              <span>${item.lengthCm}cm</span>
+            </div>
+          `;
+          card.addEventListener('click', () => openModal(item));
+          grid.appendChild(card);
+        });
+      }
+
+      const modal = document.getElementById('gallery-modal');
+      function openModal(item) {
+        selectedItem = item;
+        document.getElementById('modal-image').src = item.dataUrl;
+        document.getElementById('modal-meta').innerHTML = `${item.hanja?.fishNameHanja || ''} · ${item.hanja?.lengthHanja || ''} · ${item.hanja?.dateHanja || ''}<br/>자동 선택 용지: ${item.paper?.name} (${item.paper?.w}×${item.paper?.h}mm) · 인쇄 시 실제 크기 100% 선택`;
+        modal.classList.add('open');
+      }
+      function closeModal() {
+        modal.classList.remove('open');
+        selectedItem = null;
+      }
+
+      document.getElementById('modal-close').addEventListener('click', closeModal);
+      modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+      document.getElementById('modal-png').addEventListener('click', () => {
+        if (selectedItem) PrintSystem.downloadPNG(selectedItem.dataUrl, `${selectedItem.fishName}_어탁.png`);
+      });
+      document.getElementById('modal-pdf').addEventListener('click', () => {
+        if (selectedItem) PrintSystem.downloadPDF(selectedItem.dataUrl, selectedItem.paper, `${selectedItem.fishName}_어탁_${selectedItem.paper.name}_실물크기.pdf`);
+      });
+      document.getElementById('modal-delete').addEventListener('click', async () => {
+        if (!selectedItem) return;
+        await GyotakuStorage.remove(selectedItem.id);
+        galleryItems = galleryItems.filter((i) => i.id !== selectedItem.id);
+        renderGallery();
+        closeModal();
+      });
+
+      const navCreate = document.getElementById('nav-create');
+      const navGallery = document.getElementById('nav-gallery');
+      const viewCreate = document.getElementById('view-create');
+      const viewGallery = document.getElementById('view-gallery');
+      navCreate.addEventListener('click', () => {
+        navCreate.classList.add('active');
+        navGallery.classList.remove('active');
+        viewCreate.classList.remove('hidden');
+        viewGallery.classList.add('hidden');
+      });
+      navGallery.addEventListener('click', () => {
+        navGallery.classList.add('active');
+        navCreate.classList.remove('active');
+        viewGallery.classList.remove('hidden');
+        viewCreate.classList.add('hidden');
+        renderGallery();
+      });
+
+      GyotakuStorage.getAll().then((list) => {
+        galleryItems = list;
+      }).catch(() => {});
+    </script>
+  </body>
+</html>
